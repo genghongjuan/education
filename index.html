@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识分享库</title>
+    <link rel="icon" type="image/png" sizes="40x40" href="./logo.jpg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./logo.jpg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f2f7fc;
+            min-height: 100vh;
+            color: #1e2f3f;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ---------- 页面切换逻辑 ---------- */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- 首页：板块入口 ---------- */
+        .home-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0e3b55, #2a6f8f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .home-title span {
+            font-size: 2.8rem;
+        }
+
+        .home-subtitle {
+            text-align: center;
+            color: #4f7185;
+            margin-top: -2rem;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .entry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .entry-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 2.5rem 1.8rem;
+            text-align: center;
+            box-shadow: 0 16px 32px -12px rgba(8, 40, 60, 0.12),
+                        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .entry-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: #b0d3e8;
+            transition: height 0.2s;
+        }
+
+        .entry-card.sales::before { background: #1e7e9c; }
+        .entry-card.communication::before { background: #2d8b6e; }
+        .entry-card.english::before { background: #9b6b3e; }
+
+        .entry-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 28px 40px -16px rgba(8, 50, 75, 0.22),
+                        0 0 0 1px rgba(255, 255, 255, 1) inset;
+        }
+
+        .entry-card:hover::before {
+            height: 12px;
+        }
+
+        .entry-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 8px 10px rgba(0,0,0,0.06));
+        }
+
+        .entry-name {
+            font-size: 1.8rem;
+            font-weight: 650;
+            color: #134257;
+            margin-bottom: 0.5rem;
+        }
+
+        .entry-count {
+            font-size: 0.95rem;
+            font-weight: 500;
+            background: #ecf4f9;
+            color: #266b8c;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            margin-bottom: 1.2rem;
+            border: 1px solid #ffffffb3;
+        }
+
+        .entry-arrow {
+            font-size: 1.5rem;
+            color: #7ba0b5;
+            transition: transform 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .entry-card:hover .entry-arrow {
+            transform: translateX(6px);
+        }
+
+        /* ---------- 详情页通用样式 ---------- */
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            background: #ffffff;
+            border: 1px solid #d3e2ec;
+            border-radius: 50px;
+            padding: 0.7rem 1.6rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e5470;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            font-family: inherit;
+        }
+
+        .back-btn:hover {
+            background: #eaf3fa;
+            border-color: #b0cfe0;
+            transform: translateX(-3px);
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #16455e;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .detail-title .icon {
+            font-size: 2.2rem;
+        }
+
+        .detail-count {
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: #d9eaf3;
+            color: #1b5a7a;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            margin-left: auto;
+            border: 1px solid #ffffffb3;
+            white-space: nowrap;
+        }
+
+        /* 知识卡片网格 */
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .knowledge-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.6rem 1.6rem 1.3rem 1.6rem;
+            box-shadow: 0 8px 20px -10px rgba(0, 30, 50, 0.08),
+                        0 0 0 1px rgba(0, 0, 0, 0.02) inset;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .knowledge-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 28px -14px rgba(8, 50, 75, 0.2),
+                        0 0 0 1px rgba(255, 255, 255, 1) inset;
+        }
+
+        /* 左侧色条 */
+        .knowledge-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: #b0d3e8;
+            transition: width 0.2s;
+        }
+
+        .sales-detail .knowledge-card::before { background: #1e7e9c; }
+        .communication-detail .knowledge-card::before { background: #2d8b6e; }
+        .english-detail .knowledge-card::before { background: #9b6b3e; }
+
+        .knowledge-card:hover::before {
+            width: 10px;
+        }
+
+        /* 卡片顶部：日期行 */
+        .card-date-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #608a9e;
+            margin-bottom: 0.8rem;
+            padding-left: 0.6rem;
+            letter-spacing: 0.2px;
+        }
+
+        .card-date-row .date-icon {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .card-date-row .date-text {
+            background: #f0f7fc;
+            padding: 0.15rem 0.9rem;
+            border-radius: 40px;
+            border: 1px solid #e1eff7;
+            white-space: nowrap;
+        }
+
+        .sales-detail .card-date-row .date-text {
+            background: #e8f2f9;
+            border-color: #d0e4f0;
+            color: #1a5b7a;
+        }
+
+        .communication-detail .card-date-row .date-text {
+            background: #e6f3ee;
+            border-color: #cbe8dd;
+            color: #1e6a50;
+        }
+
+        .english-detail .card-date-row .date-text {
+            background: #f6efe6;
+            border-color: #e8d7c6;
+            color: #7e5a36;
+        }
+
+        .card-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #112f40;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            flex: 1;
+            padding-left: 0.6rem;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #5e7f92;
+            border-top: 1px dashed #d9e6ef;
+            padding-top: 0.8rem;
+            padding-left: 0.6rem;
+        }
+
+        .card-tag {
+            background: #ecf4f9;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #266b8c;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .sales-detail .card-tag { background: #e0f0f7; color: #0d5370; }
+        .communication-detail .card-tag { background: #e0f2ec; color: #1e6a50; }
+        .english-detail .card-tag { background: #f5ede4; color: #7e5a36; }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .entry-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 1.2rem; }
+            .entry-grid {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+            .home-title { font-size: 1.9rem; }
+            .home-title span { font-size: 2.2rem; }
+            .entry-card { padding: 2rem 1.5rem; }
+            .detail-title { font-size: 1.6rem; }
+            .knowledge-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .detail-header {
+                gap: 0.8rem;
+            }
+            .detail-count {
+                margin-left: 0;
+            }
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #dfeaf2; }
+        ::-webkit-scrollbar-thumb { background: #9ab8cc; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- ================= 首页：板块选择 ================= -->
+        <div class="page active" id="homePage">
+            <h1 class="home-title">
+                <span>📚</span> 知识板块
+            </h1>
+            <p class="home-subtitle">点击任意板块，查看该领域的全部知识卡</p>
+
+            <div class="entry-grid">
+                <!-- 销售入口 -->
+                <div class="entry-card sales" data-section="sales" onclick="navigateTo('sales')">
+                    <div class="entry-icon">💼</div>
+                    <div class="entry-name">销售</div>
+                    <div class="entry-count" id="salesHomeCount">0 条</div>
+                    <div class="entry-arrow">→</div>
+                </div>
+
+                <!-- 沟通表达入口 -->
+                <div class="entry-card communication" data-section="communication" onclick="navigateTo('communication')">
+                    <div class="entry-icon">💬</div>
+                    <div class="entry-name">沟通表达</div>
+                    <div class="entry-count" id="communicationHomeCount">0 条</div>
+                    <div class="entry-arrow">→</div>
+                </div>
+
+                <!-- 教育政策学习形式入口 -->
+                <div class="entry-card english" data-section="english" onclick="navigateTo('english')">
+                    <div class="entry-icon">📜</div>
+                    <div class="entry-name">教育政策学习</div>
+                    <div class="entry-count" id="englishHomeCount">0 条</div>
+                    <div class="entry-arrow">→</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 详情页：英语政策学习形式 ================= -->
+        <div class="page english-detail" id="englishPage">
+            <div class="detail-header">
+                <button class="back-btn" onclick="navigateTo('home')">
+                    <span>←</span> 返回
+                </button>
+                <div class="detail-title">
+                    <span class="icon">📜</span> 教育政策学习
+                </div>
+                <div class="detail-count" id="englishDetailCount">0 条知识</div>
+            </div>
+            <div class="knowledge-grid" id="englishDetailGrid"></div>
+        </div>
+
+        
+
+        <!-- ================= 详情页：沟通表达 ================= -->
+        <div class="page communication-detail" id="communicationPage">
+            <div class="detail-header">
+                <button class="back-btn" onclick="navigateTo('home')">
+                    <span>←</span> 返回
+                </button>
+                <div class="detail-title">
+                    <span class="icon">💬</span> 沟通表达
+                </div>
+                <div class="detail-count" id="communicationDetailCount">0 条知识</div>
+            </div>
+            <div class="knowledge-grid" id="communicationDetailGrid"></div>
+        </div>
+        <!-- ================= 详情页：销售 ================= -->
+        <div class="page sales-detail" id="salesPage">
+            <div class="detail-header">
+                <button class="back-btn" onclick="navigateTo('home')">
+                    <span>←</span> 返回
+                </button>
+                <div class="detail-title">
+                    <span class="icon">💼</span> 销售
+                </div>
+                <div class="detail-count" id="salesDetailCount">0 条知识</div>
+            </div>
+            <div class="knowledge-grid" id="salesDetailGrid"></div>
+        </div>
+
+        
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 知识库：每个板块包含多条小知识，每条知识含 date ----------
+            const salesKnowledge = [
+                { text: "💡 销售技巧：用『问题重组』引导客户。当客户说『太贵了』，不要直接降价，而是问：『您觉得贵，是和什么产品对比呢？』把焦点从价格转移到价值。", tag: "话术", date: "2025-03-21" },
+                
+            ];
+
+            const communicationKnowledge = [
+                { text: "🗣️ 沟通表达：用『yes, and』代替『yes, but』。先肯定对方，再补充自己的观点，能减少对抗、增加合作。", tag: "正向沟通", date: "2025-03-21" },
+             
+            ];
+
+            const englishPolicyKnowledge = [
+                { 
+                    text: `
+                        根据英文能力选择分级读物，如何确定能力呢？
+                        确定英文能力的方法可以是 打开一个分级读物，遮住图 让孩子读，如果能读个7788 就可以，
+                        熏听，前提是 已经读过理解过的内容 可以熏听，可理解性输入。
+                        阅读过程中 遇到不会的词 可以查，但是要先猜词义，并且这个词会影响到继续。
+                    `, 
+                    tag: "学生选择读物",
+                    date: "2026-11-27总结" 
+                },
+                { 
+                    text: `
+                        小学家长要提前布局，
+                        因为现在是从 报纸、 杂志等生活中常见的应用中 搬过来就直接考了，都是时事、科技、文化等，
+                        不是要求读懂，要能够提炼观点、能够深度逻辑思考，归纳总结中心思想。
+                        小学我们从什么开始呢？就从阅读开始，分级读物，
+                        中考英语的差距根本不是初中拉开的，是小学阅读的底子决定的。
+                    `, 
+                    tag: "27年中考最难考",
+                    date: "2026-11-27总结" 
+                },
+                { 
+                    text: `
+                        27年武汉中考已经确定在4.17-4.18机考听口部分，考试内容为：听后选择、听后应答、模仿朗读、听后转述四种题型。
+                    `, 
+                    tag: "武汉明年中考考试类型",
+                    date: "2026-11-27总结" 
+                },
+                { 
+                    text: `
+                        不要小看标点符号（时机合适可以在体系化写作时讲，），看到北京海淀区的一个老师分享他班级学生期中考试，
+                        有三处因为标点符号丢分了， 两处是,;运用不合适，一处是使用了、 要知道英文中是没有顿号的，那英文中我们可以多使用 ! ? ; -  ... 
+                        合理加入到写作中。
+                    `, 
+                    tag: "写作中符号的重要性",
+                    date: "2026-11-25" 
+                },
+                { 
+                    text: `以前考：这个词你认识还要背下来，现在考：先听得懂或读懂意思，然后能应用、能说、能写出来。
+                    想达到这个能力，需要做三件事：补听力、盯开口、做阅读。阅读中的题材涵盖 中国文化、科技、时文，
+                    现在这个时代考试不建议背的多的孩子，奖励的是读的多、听得懂、用的上的孩子。`, 
+                    tag: "现在中小学英语变化",
+                    date: "2026-11-24" 
+                },
+                { 
+                    text: `新版教材所有年级全面落地后第一次考试，现在要求听懂不够，
+                    要听写成字，大片大片让孩子，写下来，听完后要做信息的提炼，补全思维导图，
+                    所以要具备听力、写作、思辨能力。
+                    `, 
+                    tag: "英语中考、高考风向标",
+                    date: "2026-11-24" 
+                },
+                
+
+
+               
+            ];
+
+
+
+            // ---------- 数据映射 ----------
+            const knowledgeData = {
+                sales: salesKnowledge,
+                communication: communicationKnowledge,
+                english: englishPolicyKnowledge
+            };
+
+            // ---------- 页面元素 ----------
+            const pages = {
+                home: document.getElementById('homePage'),
+                sales: document.getElementById('salesPage'),
+                communication: document.getElementById('communicationPage'),
+                english: document.getElementById('englishPage')
+            };
+
+            // ---------- 工具函数：更新首页和详情页的条数显示 ----------
+            function updateCounts() {
+                // 更新首页三个入口的条数
+                const salesHomeCount = document.getElementById('salesHomeCount');
+                const commHomeCount = document.getElementById('communicationHomeCount');
+                const engHomeCount = document.getElementById('englishHomeCount');
+
+                if (salesHomeCount) salesHomeCount.textContent = `${salesKnowledge.length} 条`;
+                if (commHomeCount) commHomeCount.textContent = `${communicationKnowledge.length} 条`;
+                if (engHomeCount) engHomeCount.textContent = `${englishPolicyKnowledge.length} 条`;
+
+                // 更新详情页右上角的条数（如果详情页已渲染，也一并更新，但我们的渲染函数会覆盖，所以这里更新是安全的）
+                const salesDetailCount = document.getElementById('salesDetailCount');
+                const commDetailCount = document.getElementById('communicationDetailCount');
+                const engDetailCount = document.getElementById('englishDetailCount');
+
+                if (salesDetailCount) salesDetailCount.textContent = `${salesKnowledge.length} 条知识`;
+                if (commDetailCount) commDetailCount.textContent = `${communicationKnowledge.length} 条知识`;
+                if (engDetailCount) engDetailCount.textContent = `${englishPolicyKnowledge.length} 条知识`;
+            }
+
+            // ---------- 页面切换 ----------
+            window.navigateTo = function(section) {
+                Object.values(pages).forEach(page => page.classList.remove('active'));
+                if (section === 'home') {
+                    pages.home.classList.add('active');
+                } else if (pages[section]) {
+                    pages[section].classList.add('active');
+                    if (!pages[section].dataset.rendered) {
+                        renderDetail(section);
+                        pages[section].dataset.rendered = 'true';
+                    }
+                    // 每次进入详情页都调用 updateCounts 确保右上角条数正确（虽然渲染时也会设置，但双重保险）
+                    updateCounts();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // ---------- 渲染详情页（带日期） ----------
+            function renderDetail(section) {
+                const data = knowledgeData[section];
+                if (!data) return;
+
+                let gridId, countId;
+                if (section === 'sales') {
+                    gridId = 'salesDetailGrid';
+                    countId = 'salesDetailCount';
+                } else if (section === 'communication') {
+                    gridId = 'communicationDetailGrid';
+                    countId = 'communicationDetailCount';
+                } else if (section === 'english') {
+                    gridId = 'englishDetailGrid';
+                    countId = 'englishDetailCount';
+                }
+
+                const grid = document.getElementById(gridId);
+                const countEl = document.getElementById(countId);
+                if (!grid) return;
+
+                grid.innerHTML = '';
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'knowledge-card';
+
+                    // 日期行
+                    const dateRow = document.createElement('div');
+                    dateRow.className = 'card-date-row';
+
+                    const dateIcon = document.createElement('span');
+                    dateIcon.className = 'date-icon';
+                    dateIcon.textContent = '📅';
+
+                    const dateText = document.createElement('span');
+                    dateText.className = 'date-text';
+                    dateText.textContent = item.date || '日期未记录';
+
+                    dateRow.appendChild(dateIcon);
+                    dateRow.appendChild(dateText);
+
+                    // 正文
+                    const textDiv = document.createElement('div');
+                    textDiv.className = 'card-text';
+                    textDiv.textContent = item.text;
+
+                    // 底部
+                    const footerDiv = document.createElement('div');
+                    footerDiv.className = 'card-footer';
+
+                    const iconSpan = document.createElement('span');
+                    if (section === 'sales') iconSpan.textContent = '💰';
+                    else if (section === 'communication') iconSpan.textContent = '📣';
+                    else iconSpan.textContent = '🌐';
+                    iconSpan.style.fontSize = '1rem';
+
+                    const tagSpan = document.createElement('span');
+                    tagSpan.className = 'card-tag';
+                    tagSpan.textContent = item.tag || '知识';
+
+                    footerDiv.appendChild(iconSpan);
+                    footerDiv.appendChild(document.createTextNode(' '));
+                    footerDiv.appendChild(tagSpan);
+
+                    card.appendChild(dateRow);
+                    card.appendChild(textDiv);
+                    card.appendChild(footerDiv);
+
+                    grid.appendChild(card);
+                });
+
+                // 更新右上角条数（使用JS动态计算）
+                if (countEl) {
+                    countEl.textContent = `${data.length} 条知识`;
+                }
+            }
+
+            // ---------- 初始化：更新首页条数，并可选预置详情页条数 ----------
+            function init() {
+                // 首次加载更新所有计数
+                updateCounts();
+
+                // 可选：预渲染详情页数据（不必须，但可以提前让 dataset 标记为未渲染，等待点击）
+                // 这里不预渲染，保持首次点击时渲染。
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
